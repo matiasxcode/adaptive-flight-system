@@ -36,27 +36,14 @@ El código se compiló con `javac --release 21` (con `-Xlint:all -Werror`) y el 
 `scalac 3.3.4 -release 21`. Las 49 pruebas se ejecutaron con la consola de JUnit Platform:
 **49 exitosas, 0 fallidas**. Además se ejecutó el `Main` completo, incluyendo el guardado en H2.
 
-Lo que no se pudo ejecutar fuera de tu máquina es el propio Maven (`./mvnw clean verify`), porque
-requiere descargar dependencias de Maven Central. Si al correrlo te aparece algún error de
-configuración del POM, avísalo con el mensaje completo para corregirlo.
+Además, el proyecto se compiló y probó con Maven en Windows (`mvnw.cmd clean verify`): BUILD SUCCESS en los 7 módulos. Se ejecutó la simulación con `mvnw.cmd -pl launcher -am package exec:java` y los tres escenarios mostraron el cambio automático de controlador.
 
-
-
-\## Resultados de la ejecución
-
-
+## Resultados de la ejecución
 
 Resultado de `mvnw.cmd clean verify`: BUILD SUCCESS en los 7 módulos del proyecto.
 
-
-
-!\[Resultado del build](build-success.png)
-
-
+![Resultado del build](build-success.png)
 
 Cobertura de pruebas del módulo adaptive-core (JaCoCo): 75 % de instrucciones y 82 % de ramas.
 
-
-
-!\[Cobertura de pruebas](Cobertura.png)
-
+![Cobertura de pruebas](Cobertura.png)

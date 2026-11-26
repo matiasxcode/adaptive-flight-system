@@ -1,0 +1,26 @@
+# Compilación
+target/
+*.class
+
+# Secretos y datos locales (NUNCA subir)
+.env
+data/
+*.mv.db
+*.trace.db
+
+# Resultados generados
+output/
+docs/doxygen/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+.settings/
+.classpath
+.project
+
+# Sistema
+.DS_Store
+Thumbs.db

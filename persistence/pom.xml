@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.utp.vuelo</groupId>
+    <artifactId>adaptive-flight-system</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>persistence</artifactId>
+  <name>persistence</name>
+  <dependencies>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>domain</artifactId></dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>runtime</scope></dependency>
+  </dependencies>
+  <build>
+    <resources>
+      <!-- db/schema.sql es la única fuente del esquema; se empaqueta como recurso -->
+      <resource>
+        <directory>${project.basedir}/../db</directory>
+        <includes><include>schema.sql</include></includes>
+      </resource>
+    </resources>
+  </build>
+</project>

@@ -1,0 +1,10 @@
+{
+  "umbralTurbulencia": 0.5,
+  "umbralErrorPct": 5.0,
+  "permanenciaMinimaPasos": 20,
+  "plugins": [
+    "com.utp.vuelo.plugins.EconomyController",
+    "com.utp.vuelo.plugins.StabilityController",
+    "com.utp.vuelo.plugins.scalaimpl.PrecisionController"
+  ]
+}

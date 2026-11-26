@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.utp.vuelo</groupId>
+    <artifactId>adaptive-flight-system</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>launcher</artifactId>
+  <name>launcher</name>
+  <dependencies>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>plugin-api</artifactId></dependency>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>domain</artifactId></dependency>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>adaptive-core</artifactId></dependency>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>persistence</artifactId></dependency>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>plugins-java</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>plugins-scala</artifactId><scope>runtime</scope></dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <configuration>
+          <skip>false</skip>
+          <mainClass>com.utp.vuelo.launcher.Main</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

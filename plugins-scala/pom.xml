@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.utp.vuelo</groupId>
+    <artifactId>adaptive-flight-system</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>plugins-scala</artifactId>
+  <name>plugins-scala</name>
+  <dependencies>
+    <dependency><groupId>com.utp.vuelo</groupId><artifactId>plugin-api</artifactId></dependency>
+    <dependency><groupId>org.scala-lang</groupId><artifactId>scala3-library_3</artifactId></dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>net.alchim31.maven</groupId>
+        <artifactId>scala-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>add-source</goal>
+              <goal>compile</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <scalaVersion>${scala.version}</scalaVersion>
+          <args>
+            <arg>-release</arg>
+            <arg>21</arg>
+          </args>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

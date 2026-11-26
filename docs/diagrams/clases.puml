@@ -1,0 +1,75 @@
+@startuml
+' UML formal (PlantUML). Abrir en https://www.plantuml.com/plantuml
+skinparam classAttributeIconSize 0
+left to right direction
+
+interface FlightController {
+  +id(): String
+  +supports(c: Context): boolean
+  +execute(input: FlightState): Result<ControlOutput>
+}
+class EconomyController
+class StabilityController {
+  -integral: double
+}
+class PrecisionController <<Scala>>
+FlightController <|.. EconomyController
+FlightController <|.. StabilityController
+FlightController <|.. PrecisionController
+
+class MotorAdaptativo {
+  -permanenciaMinima: int
+  +paso(estado: FlightState): ControlOutput
+  +decisiones(): List<RegistroDecision>
+}
+class Monitor {
+  +medir(s: FlightState): Context
+}
+class Selector {
+  +seleccionar(ctx: Context, disponibles: Map): Decision
+}
+class Regla <<record>>
+class PluginLoader {
+  +{static} cargar(nombre: String): FlightController
+  +{static} cargarTodos(clases: List): Map
+}
+class SimuladorVuelo {
+  +ejecutar(e: Escenario, m: MotorAdaptativo): Vuelo
+}
+MotorAdaptativo *-- Monitor
+MotorAdaptativo *-- Selector
+MotorAdaptativo o-- FlightController
+Selector o-- Regla
+PluginLoader ..> FlightController : <<create>>
+SimuladorVuelo ..> MotorAdaptativo
+SimuladorVuelo ..> Avion
+
+abstract class Aeronave {
+  -matricula: String
+  -altitud: double
+  -velocidadVertical: double
+  -combustible: double
+  +{abstract} avanzar(o: ControlOutput, viento: double, dt: double)
+  +{abstract} consumo(empuje: double): double
+}
+class Avion
+class Motor {
+  +consumo(empuje: double): double
+}
+Aeronave <|-- Avion
+Avion *-- Motor
+
+class Escenario <<record>>
+class Vuelo <<record>>
+class RegistroDecision <<record>>
+Vuelo o-- RegistroDecision
+
+class VueloDao {
+  +crear(v: Vuelo): long
+  +buscar(id: long): Optional<Vuelo>
+  +listar(): List<Vuelo>
+  +actualizar(...): boolean
+  +eliminar(id: long): boolean
+}
+VueloDao ..> Vuelo
+@enduml

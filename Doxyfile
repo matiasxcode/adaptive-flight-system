@@ -1,0 +1,27 @@
+# Doxygen para el sistema adaptativo de vuelo. Ejecutar:  doxygen Doxyfile
+# Resultado: docs/doxygen/html/index.html   (requiere Graphviz para los diagramas)
+PROJECT_NAME           = "Sistema adaptativo de simulacion de vuelo"
+PROJECT_NUMBER         = 1.0.0
+PROJECT_BRIEF          = "Java 21 + Scala 3.3: controlador de vuelo intercambiable en caliente"
+OUTPUT_DIRECTORY       = docs/doxygen
+OUTPUT_LANGUAGE        = Spanish
+INPUT                  = plugin-api/src/main domain/src/main plugins-java/src/main plugins-scala/src/main adaptive-core/src/main persistence/src/main launcher/src/main README.md
+FILE_PATTERNS          = *.java *.scala *.md
+EXTENSION_MAPPING      = scala=Java
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = README.md
+OPTIMIZE_OUTPUT_JAVA   = YES
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+JAVADOC_AUTOBRIEF      = YES
+SOURCE_BROWSER         = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+QUIET                  = YES
+HAVE_DOT               = YES
+UML_LOOK               = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+INCLUDE_GRAPH          = YES
+CALL_GRAPH             = NO
+DOT_IMAGE_FORMAT       = svg

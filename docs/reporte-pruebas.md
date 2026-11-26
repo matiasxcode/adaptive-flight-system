@@ -58,5 +58,5 @@ Cobertura de pruebas del módulo adaptive-core (JaCoCo): 75 % de instrucciones y
 
 
 
-!\[Cobertura de pruebas](cobertura.png)
+!\[Cobertura de pruebas](Cobertura.png)
 

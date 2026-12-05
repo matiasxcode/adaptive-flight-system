@@ -126,10 +126,10 @@ Nadie sube directo a `main`. Cada integrante crea una rama (`feature/nombre-de-l
 | Integrante | Usuario de GitHub | Módulos |
 |---|---|---|
 | Delgado Lopez Matias | matiasxcode | `plugin-api` y `plugins-java` |
-| Yordan Quispe Chavez | [COMPLETAR] | `plugins-scala` y `launcher` |
+| Yordan Quispe Chavez | CHOPESZZ | `plugins-scala` y `launcher` |
 | Llave Ccapa Andy Yhandel | 4ndyyhandel | `adaptive-core` |
-| Huacoto Tintaya Arnie Aljhery | [COMPLETAR] | `persistence` y `db` |
-| Zea Butron Angelo Zaid | [COMPLETAR] | `domain`, pruebas y documentación |
+| Luis Fernando Calisaya Bernal | raszor | `persistence` y `db` |
+| Zea Butron Angelo Zaid | nightfall2-stacks | `domain`, pruebas y documentación |
 
 ## Documentación
 

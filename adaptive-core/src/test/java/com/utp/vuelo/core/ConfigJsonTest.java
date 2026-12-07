@@ -35,4 +35,45 @@ class ConfigJsonTest {
         assertEquals(9.0, c.umbralErrorPct());
         assertEquals(Config.porDefecto().umbralTurbulencia(), c.umbralTurbulencia());
     }
+
+    @Test
+    void rechazaUmbralDeTurbulenciaNegativo() {
+        String json = """
+            { "umbralTurbulencia": -0.5 }
+            """;
+
+        assertThrows(IllegalArgumentException.class,
+                () -> ConfigJson.interpretar(json, Config.porDefecto()));
+    }
+
+    @Test
+    void rechazaPermanenciaMinimaConDecimales() {
+        String json = """
+            { "permanenciaMinimaPasos": 2.5 }
+            """;
+
+        assertThrows(IllegalArgumentException.class,
+                () -> ConfigJson.interpretar(json, Config.porDefecto()));
+    }
+
+    @Test
+    void rechazaPermanenciaMinimaIgualACero() {
+        String json = """
+            { "permanenciaMinimaPasos": 0 }
+            """;
+
+        assertThrows(IllegalArgumentException.class,
+                () -> ConfigJson.interpretar(json, Config.porDefecto()));
+    }
+
+    @Test
+    void rechazaUmbralConTextoEnLugarDeNumero() {
+        String json = """
+            { "umbralTurbulencia": "alto" }
+            """;
+
+        assertThrows(IllegalArgumentException.class,
+                () -> ConfigJson.interpretar(json, Config.porDefecto()));
+    }
+
 }

@@ -29,17 +29,52 @@ public final class ConfigJson {
     }
 
     static Config interpretar(String json, Config base) {
+
         double turb = numero(json, "umbralTurbulencia", base.umbralTurbulencia());
         double err = numero(json, "umbralErrorPct", base.umbralErrorPct());
-        int pasos = (int) numero(json, "permanenciaMinimaPasos", base.permanenciaMinimaPasos());
+        double pasosJson = numero(json, "permanenciaMinimaPasos", base.permanenciaMinimaPasos());
+
+        if (turb < 0 || err < 0) {
+            throw new IllegalArgumentException(
+                    "Los umbrales no pueden ser negativos");
+        }
+
+        if (pasosJson <= 0 || pasosJson != Math.floor(pasosJson)) {
+            throw new IllegalArgumentException(
+                    "La permanencia mínima debe ser un entero mayor que cero");
+        }
+
+        int pasos = (int) pasosJson;
+
         List<String> plugins = lista(json, "plugins", base.plugins());
+
         return new Config(turb, err, pasos, plugins);
+
     }
 
+
     private static double numero(String json, String clave, double defecto) {
-        Matcher m = Pattern.compile("\"" + clave + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)").matcher(json);
-        return m.find() ? Double.parseDouble(m.group(1)) : defecto;
+        Pattern patron = Pattern.compile(
+                "\"" + clave + "\"\\s*:\\s*(\"[^\"]*\"|[^,}\\s]+)"
+        );
+
+        Matcher matcher = patron.matcher(json);
+
+        if (!matcher.find()) {
+            return defecto;
+        }
+
+        String valor = matcher.group(1);
+
+        try {
+            return Double.parseDouble(valor);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "El campo '" + clave + "' debe contener un número válido"
+            );
+        }
     }
+
 
     private static List<String> lista(String json, String clave, List<String> defecto) {
         Matcher m = Pattern.compile("\"" + clave + "\"\\s*:\\s*\\[(.*?)]", Pattern.DOTALL).matcher(json);

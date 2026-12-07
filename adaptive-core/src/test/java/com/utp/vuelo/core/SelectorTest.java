@@ -71,4 +71,34 @@ class SelectorTest {
         assertEquals(5.0, c.errorAltitudPct(), 1e-9);
         assertEquals(0.3, c.turbulencia());
     }
+
+    @Test
+    void errorExactamenteEnElUmbralNoActivaLaRegla() {
+        Context c = new Context(
+                FaseVuelo.CRUCERO,
+                5.0,
+                0.1,
+                1000
+        );
+
+        Decision decision = selector.seleccionar(c, todos());
+
+        assertEquals(Reglas.ECONOMY, decision.idControlador());
+    }
+
+    @Test
+    void turbulenciaExactamenteEnElUmbralActivaLaRegla() {
+        Context c = new Context(
+                FaseVuelo.CRUCERO,
+                1.0,
+                0.5,
+                1000
+        );
+
+        Decision decision = selector.seleccionar(c, todos());
+
+        assertEquals(Reglas.STABILITY, decision.idControlador());
+    }
+
 }
+

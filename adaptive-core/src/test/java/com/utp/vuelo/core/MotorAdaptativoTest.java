@@ -58,4 +58,23 @@ class MotorAdaptativoTest {
         }
         assertEquals(1, m.decisiones().size());
     }
+
+    @Test
+    void respetaLaPermanenciaMinimaDeDosSegundos() {
+        MotorAdaptativo m = motor(20);
+
+        m.paso(estado(0, 0.1, FaseVuelo.CRUCERO));
+
+        // Durante los siguientes 19 pasos debe mantener Economy.
+        for (int i = 1; i <= 19; i++) {
+            m.paso(estado(i * 0.1, 0.9, FaseVuelo.CRUCERO));
+            assertEquals(Reglas.ECONOMY, m.controladorActual());
+        }
+
+        // Al cumplirse los 2 segundos puede cambiar a Stability.
+        m.paso(estado(2.0, 0.9, FaseVuelo.CRUCERO));
+
+        assertEquals(Reglas.STABILITY, m.controladorActual());
+    }
+
 }

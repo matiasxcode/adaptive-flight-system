@@ -7,50 +7,72 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Objects;
 
-/** Abre la conexión JDBC y crea las tablas con db/schema.sql. */
+/** Gestiona la apertura JDBC y la instalación idempotente del esquema SQL. */
 public final class Conexion {
-    private Conexion() {
+    private Conexion() { }
+
+    /** Abre la base de datos configurada y deja sus tablas preparadas para el DAO. */
+    public static Connection abrir(Entorno entorno) throws SQLException {
+        Objects.requireNonNull(entorno, "La configuración no puede ser null");
+        String url = entorno.get("DB_URL", "jdbc:h2:file:./data/vuelos;AUTO_SERVER=TRUE");
+        String usuario = entorno.get("DB_USER", "sa");
+        String clave = entorno.get("DB_PASSWORD", "");
+        String driver = entorno.get("DB_DRIVER", "org.h2.Driver");
+        if (url == null || url.isBlank()) throw new SQLException("DB_URL no puede estar vacío");
+        cargarDriver(driver);
+        Connection conexion = DriverManager.getConnection(url, usuario, clave);
+        try {
+            crearEsquema(conexion);
+            return conexion;
+        } catch (SQLException e) {
+            try { conexion.close(); } catch (SQLException cierre) { e.addSuppressed(cierre); }
+            throw e;
+        }
     }
 
-    public static Connection abrir(Entorno env) throws SQLException {
-        String url = env.get("DB_URL", "jdbc:h2:file:./data/vuelos");
-        String usuario = env.get("DB_USER", "sa");
-        String clave = env.get("DB_PASSWORD", "");
-        cargarDriver(env.get("DB_DRIVER", "org.h2.Driver"));
-        Connection c = DriverManager.getConnection(url, usuario, clave);
-        crearEsquema(c);
-        return c;
-    }
-
-    /**
-     * Registra el driver de forma explícita. Con {@code exec:java} las clases se cargan en un
-     * classloader propio y {@code DriverManager} no siempre descubre el driver por sí solo.
-     */
-    private static void cargarDriver(String clase) {
+    private static void cargarDriver(String clase) throws SQLException {
         try {
             Class.forName(clase);
         } catch (ClassNotFoundException e) {
-            // Puede haber otro driver ya registrado; si no, getConnection fallará con un mensaje claro
+            throw new SQLException("No se encontró el driver JDBC configurado: " + clase, e);
         }
     }
 
-    public static void crearEsquema(Connection c) throws SQLException {
-        String sql;
-        try (InputStream in = Conexion.class.getResourceAsStream("/schema.sql")) {
-            if (in == null) {
-                throw new SQLException("No se encontró schema.sql en el classpath");
-            }
-            sql = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    /** Ejecuta las sentencias de db/schema.sql; puede invocarse más de una vez. */
+    public static void crearEsquema(Connection conexion) throws SQLException {
+        Objects.requireNonNull(conexion, "La conexión no puede ser null");
+        String esquema;
+        try (InputStream entrada = Conexion.class.getResourceAsStream("/schema.sql")) {
+            if (entrada == null) throw new SQLException("No se encontró schema.sql dentro del módulo persistence");
+            esquema = new String(entrada.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new SQLException("No se pudo leer schema.sql", e);
+            throw new SQLException("No se pudo leer el archivo schema.sql", e);
         }
-        try (Statement st = c.createStatement()) {
-            for (String sentencia : sql.replaceAll("(?m)^--.*$", "").split(";")) {
-                if (!sentencia.isBlank()) {
-                    st.execute(sentencia);
+
+        boolean autoCommit = conexion.getAutoCommit();
+        try {
+            if (autoCommit) conexion.setAutoCommit(false);
+            try (Statement sentencia = conexion.createStatement()) {
+                for (String sql : esquema.split(";")) {
+                    String limpia = quitarComentarios(sql).trim();
+                    if (!limpia.isEmpty()) sentencia.execute(limpia);
                 }
             }
+            conexion.commit();
+        } catch (SQLException e) {
+            try { conexion.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
+            throw e;
+        } finally {
+            if (autoCommit) conexion.setAutoCommit(true);
         }
+    }
+
+    private static String quitarComentarios(String sql) {
+        return sql.lines().map(linea -> {
+            int comentario = linea.indexOf("--");
+            return comentario >= 0 ? linea.substring(0, comentario) : linea;
+        }).reduce("", (a, b) -> a + b + "\n");
     }
 }

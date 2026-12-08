@@ -1,5 +1,6 @@
 package com.utp.vuelo.persistencia;
 
+import com.utp.vuelo.dominio.Punto;
 import com.utp.vuelo.dominio.RegistroDecision;
 import com.utp.vuelo.dominio.Vuelo;
 import org.junit.jupiter.api.AfterEach;
@@ -34,7 +35,9 @@ class VueloDaoTest {
         return new Vuelo(null, "turbulencia", "economy-p", 1.5, 100.0, 2,
                 List.of(new RegistroDecision(0, "economy-p", "normal", 1.0, 0.1),
                         new RegistroDecision(30, "stability-pid", "turbulencia", 0.2, 0.8)),
-                List.of());
+                List.of(new Punto(0, 1000, 1000, "economy-p"),
+                        new Punto(1, 1001.5, 1000, "economy-p"),
+                        new Punto(2, 1000.8, 1000, "stability-pid")));
     }
 
     @Test
@@ -45,6 +48,9 @@ class VueloDaoTest {
         assertEquals("turbulencia", leido.get().escenario());
         assertEquals(2, leido.get().decisiones().size());
         assertEquals("stability-pid", leido.get().decisiones().get(1).controlador());
+        assertEquals(3, leido.get().trayectoria().size());
+        assertEquals(1001.5, leido.get().trayectoria().get(1).altitud(), 0.001);
+        assertEquals(1, dao.contar());
     }
 
     @Test
@@ -68,6 +74,12 @@ class VueloDaoTest {
         assertTrue(dao.eliminar(id));
         assertTrue(dao.buscar(id).isEmpty());
         assertFalse(dao.eliminar(id));
+        try (var st = conexion.createStatement(); var rs = st.executeQuery("SELECT COUNT(*) FROM decision WHERE vuelo_id = " + id)) {
+            rs.next(); assertEquals(0, rs.getInt(1));
+        }
+        try (var st = conexion.createStatement(); var rs = st.executeQuery("SELECT COUNT(*) FROM trayectoria WHERE vuelo_id = " + id)) {
+            rs.next(); assertEquals(0, rs.getInt(1));
+        }
     }
 
     @Test

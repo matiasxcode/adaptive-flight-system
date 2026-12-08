@@ -17,25 +17,32 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
-/**
- * Punto de entrada. Corre los tres escenarios, muestra el registro de decisiones,
- * guarda la trayectoria en archivos CSV (carpeta output) y los resultados en la base de datos.
- * Uso: {@code exec:java -Dexec.args="--sin-bd"} para omitir la base de datos.
- */
 public final class Main {
     private Main() {
     }
 
     public static void main(String[] args) throws IOException {
         Locale.setDefault(Locale.US);
-        boolean usarBd = !List.of(args).contains("--sin-bd");
+        List<String> argumentos = List.of(args);
+
+        if (argumentos.contains("--ayuda") || argumentos.contains("-h")) {
+            imprimirAyuda();
+            return;
+        }
+
+        boolean usarBd = !argumentos.contains("--sin-bd");
+        Optional<String> filtroEscenario = extraerFiltroEscenario(argumentos);
+
         Config cfg = ConfigJson.cargar(Path.of("config", "config.json"));
         Files.createDirectories(Path.of("output"));
 
+        List<Escenario> escenarios = seleccionarEscenarios(Escenario.predefinidos(), filtroEscenario);
+
         System.out.println("=== Simulador adaptativo de vuelo ===");
         try (Conexion2 bd = usarBd ? Conexion2.abrir() : Conexion2.vacia()) {
-            for (Escenario esc : Escenario.predefinidos()) {
+            for (Escenario esc : escenarios) {
                 Vuelo vuelo = Escenarios.correr(esc, cfg);
                 imprimir(vuelo);
                 escribirCsv(vuelo);
@@ -44,14 +51,43 @@ public final class Main {
         }
     }
 
+    static Optional<String> extraerFiltroEscenario(List<String> args) {
+        return args.stream()
+                .filter(a -> a.startsWith("--escenario="))
+                .map(a -> a.substring("--escenario=".length()).trim())
+                .filter(s -> !s.isEmpty())
+                .findFirst();
+    }
+
+    static List<Escenario> seleccionarEscenarios(List<Escenario> disponibles, Optional<String> filtro) {
+        if (filtro.isEmpty()) {
+            return disponibles;
+        }
+        String buscado = filtro.get().toLowerCase(Locale.ROOT);
+        List<Escenario> filtrados = disponibles.stream()
+                .filter(e -> e.nombre().toLowerCase(Locale.ROOT).contains(buscado))
+                .toList();
+        if (filtrados.isEmpty()) {
+            throw new IllegalArgumentException("Escenario no encontrado: " + filtro.get());
+        }
+        return filtrados;
+    }
+
+    private static void imprimirAyuda() {
+        System.out.println("Uso: ./mvnw -pl launcher exec:java -Dexec.args=\"[opciones]\"");
+        System.out.println("  --sin-bd             Ejecuta la simulacion sin conectar a la base de datos");
+        System.out.println("  --escenario=NOMBRE   Filtra un escenario especifico");
+        System.out.println("  --ayuda              Muestra este mensaje");
+    }
+
     private static void imprimir(Vuelo v) {
         System.out.printf("%n--- Escenario: %s ---%n", v.escenario());
         for (RegistroDecision d : v.decisiones()) {
             System.out.printf("  t=%6.1fs  %-14s  error=%6.2f%%  turb=%.2f  | %s%n",
                     d.tiempo(), d.controlador(), d.errorPct(), d.turbulencia(), d.motivo());
         }
-        System.out.printf("  Resumen: cambios=%d, error medio=%.2f m, combustible usado=%.1f kg%n",
-                v.cambios(), v.errorMedioM(), v.combustibleUsado());
+        System.out.printf("  Resumen: cambios=%d, controlador final=%s, error medio=%.2f m, combustible usado=%.1f kg%n",
+                v.cambios(), v.controladorFinal(), v.errorMedioM(), v.combustibleUsado());
     }
 
     private static void escribirCsv(Vuelo v) throws IOException {
@@ -62,7 +98,6 @@ public final class Main {
         Files.writeString(Path.of("output", v.escenario() + ".csv"), sb.toString());
     }
 
-    /** Envoltura que permite seguir sin base de datos si no está disponible. */
     private static final class Conexion2 implements AutoCloseable {
         private final Connection conexion;
         private final VueloDao dao;
@@ -80,7 +115,7 @@ public final class Main {
             try {
                 return new Conexion2(Conexion.abrir(new Entorno(Path.of(".env"))));
             } catch (SQLException e) {
-                System.out.println("(Base de datos no disponible, se continúa sin guardar: " + e.getMessage() + ")");
+                System.out.println("(Base de datos no disponible, se continua sin guardar: " + e.getMessage() + ")");
                 return vacia();
             }
         }
@@ -103,7 +138,6 @@ public final class Main {
                 try {
                     conexion.close();
                 } catch (SQLException ignored) {
-                    // nada que hacer al cerrar
                 }
             }
         }

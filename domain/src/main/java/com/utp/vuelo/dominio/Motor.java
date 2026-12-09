@@ -18,10 +18,15 @@ public class Motor {
      * @throws IllegalArgumentException si el consumo no es positivo
      */
     public Motor(double consumoBase) {
-        if (consumoBase <= 0) {
-            throw new IllegalArgumentException("El consumo debe ser positivo");
+        if (!Double.isFinite(consumoBase) || consumoBase <= 0) {
+            throw new IllegalArgumentException("El consumo base debe ser un valor finito positivo");
         }
         this.consumoBase = consumoBase;
+    }
+
+    /** @return consumo de combustible a empuje máximo en kg/s */
+    public double getConsumoBase() {
+        return consumoBase;
     }
 
     /**
@@ -29,8 +34,12 @@ public class Motor {
      *
      * @param empuje nivel de empuje, de 0 (ralentí) a 1 (máximo)
      * @return consumo en kg/s
+     * @throws IllegalArgumentException si el empuje no es finito o está fuera de [0, 1]
      */
     public double consumo(double empuje) {
+        if (!Double.isFinite(empuje) || empuje < 0.0 || empuje > 1.0) {
+            throw new IllegalArgumentException("El empuje debe estar entre 0 y 1");
+        }
         return consumoBase * (0.3 + 0.7 * empuje);
     }
 }

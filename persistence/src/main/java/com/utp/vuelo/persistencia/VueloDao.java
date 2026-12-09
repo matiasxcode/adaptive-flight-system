@@ -29,19 +29,22 @@ public class VueloDao {
     /** Inserta el vuelo y todos sus datos relacionados como una única operación atómica. */
     public long crear(Vuelo vuelo) throws SQLException {
         validarVuelo(vuelo);
-        boolean autoCommit = conexion.getAutoCommit();
+        boolean administraTransaccion = conexion.getAutoCommit();
+        if (administraTransaccion) conexion.setAutoCommit(false);
         try {
-            if (autoCommit) conexion.setAutoCommit(false);
             long id = insertarVuelo(vuelo);
             guardarDecisiones(id, vuelo.decisiones());
             guardarTrayectoria(id, vuelo.trayectoria());
-            conexion.commit();
+            if (administraTransaccion) conexion.commit();
             return id;
         } catch (SQLException | RuntimeException e) {
-            try { conexion.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
+            // Si la conexión ya pertenecía a una transacción externa, el llamador decide el rollback.
+            if (administraTransaccion) {
+                try { conexion.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
+            }
             throw e;
         } finally {
-            if (autoCommit) conexion.setAutoCommit(true);
+            if (administraTransaccion) conexion.setAutoCommit(true);
         }
     }
 

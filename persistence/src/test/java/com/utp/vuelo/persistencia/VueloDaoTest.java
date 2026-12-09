@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Prueba el CRUD contra una base H2 en memoria (no toca datos reales). */
 class VueloDaoTest {
@@ -80,6 +81,15 @@ class VueloDaoTest {
         try (var st = conexion.createStatement(); var rs = st.executeQuery("SELECT COUNT(*) FROM trayectoria WHERE vuelo_id = " + id)) {
             rs.next(); assertEquals(0, rs.getInt(1));
         }
+    }
+
+    @Test
+    void noDejaUnVueloParcialSiFallaElGuardadoDeUnaDecision() {
+        Vuelo invalido = new Vuelo(null, "turbulencia", "economy-p", 1.5, 100.0, 2,
+                List.of(new RegistroDecision(-1, "economy-p", "tiempo invalido", 1.0, 0.1)),
+                List.of(new Punto(0, 1000, 1000, "economy-p")));
+        assertThrows(java.sql.SQLException.class, () -> dao.crear(invalido));
+        assertEquals(0, dao.contar());
     }
 
     @Test

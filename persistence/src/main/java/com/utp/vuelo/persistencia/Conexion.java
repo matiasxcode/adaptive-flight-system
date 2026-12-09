@@ -70,9 +70,12 @@ public final class Conexion {
     }
 
     private static String quitarComentarios(String sql) {
-        return sql.lines().map(linea -> {
+        StringBuilder resultado = new StringBuilder();
+        for (String linea : sql.split("\\R")) {
             int comentario = linea.indexOf("--");
-            return comentario >= 0 ? linea.substring(0, comentario) : linea;
-        }).reduce("", (a, b) -> a + b + "\n");
+            resultado.append(comentario >= 0 ? linea.substring(0, comentario) : linea)
+                    .append('\n');
+        }
+        return resultado.toString();
     }
 }

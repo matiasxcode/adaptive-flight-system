@@ -31,43 +31,66 @@ public final class Conexion {
             throw e;
         }
     }
+    
+private static void cargarDriver(String clase) throws SQLException {
+    try {
+        Class.forName(clase);
+    } catch (ClassNotFoundException e) {
+        throw new SQLException("No se encontró el driver JDBC configurado: " + clase, e);
+    }
+}
+    
+/** Ejecuta las sentencias de db/schema.sql; puede invocarse más de una vez. */
+public static void crearEsquema(Connection conexion) throws SQLException {
+    Objects.requireNonNull(conexion, "La conexión no puede ser null");
 
-    private static void cargarDriver(String clase) throws SQLException {
-        try {
-            Class.forName(clase);
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("No se encontró el driver JDBC configurado: " + clase, e);
+    String esquema;
+    try (InputStream entrada = Conexion.class.getResourceAsStream("/schema.sql")) {
+        if (entrada == null) {
+            throw new SQLException("No se encontró schema.sql dentro del módulo persistence");
         }
+        esquema = new String(entrada.readAllBytes(), StandardCharsets.UTF_8);
+    } catch (IOException e) {
+        throw new SQLException("No se pudo leer el archivo schema.sql", e);
     }
 
-    /** Ejecuta las sentencias de db/schema.sql; puede invocarse más de una vez. */
-    public static void crearEsquema(Connection conexion) throws SQLException {
-        Objects.requireNonNull(conexion, "La conexión no puede ser null");
-        String esquema;
-        try (InputStream entrada = Conexion.class.getResourceAsStream("/schema.sql")) {
-            if (entrada == null) throw new SQLException("No se encontró schema.sql dentro del módulo persistence");
-            esquema = new String(entrada.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new SQLException("No se pudo leer el archivo schema.sql", e);
+    // Solo administramos la transacción si esta conexión no tenía una activa.
+    boolean administraTransaccion = conexion.getAutoCommit();
+
+    try {
+        if (administraTransaccion) {
+            conexion.setAutoCommit(false);
         }
 
-        boolean autoCommit = conexion.getAutoCommit();
-        try {
-            if (autoCommit) conexion.setAutoCommit(false);
-            try (Statement sentencia = conexion.createStatement()) {
-                for (String sql : esquema.split(";")) {
-                    String limpia = quitarComentarios(sql).trim();
-                    if (!limpia.isEmpty()) sentencia.execute(limpia);
+        try (Statement sentencia = conexion.createStatement()) {
+            for (String sql : esquema.split(";")) {
+                String limpia = quitarComentarios(sql).trim();
+                if (!limpia.isEmpty()) {
+                    sentencia.execute(limpia);
                 }
             }
+        }
+
+        if (administraTransaccion) {
             conexion.commit();
-        } catch (SQLException e) {
-            try { conexion.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
-            throw e;
-        } finally {
-            if (autoCommit) conexion.setAutoCommit(true);
+        }
+
+    } catch (SQLException e) {
+        if (administraTransaccion) {
+            try {
+                conexion.rollback();
+            } catch (SQLException rollback) {
+                e.addSuppressed(rollback);
+            }
+        }
+        throw e;
+
+    } finally {
+        if (administraTransaccion) {
+            conexion.setAutoCommit(true);
         }
     }
+}
 
     private static String quitarComentarios(String sql) {
         return sql.lines().map(linea -> {

@@ -36,13 +36,13 @@ public abstract class Aeronave {
         if (matricula == null || matricula.isBlank()) {
             throw new IllegalArgumentException("La matrícula no puede estar vacía");
         }
-        if (altitudInicial < 0) {
-            throw new IllegalArgumentException("La altitud inicial no puede ser negativa");
+        if (!Double.isFinite(altitudInicial) || altitudInicial < 0) {
+            throw new IllegalArgumentException("La altitud inicial debe ser un valor finito no negativo");
         }
-        if (combustibleInicial < 0) {
-            throw new IllegalArgumentException("El combustible inicial no puede ser negativo");
+        if (!Double.isFinite(combustibleInicial) || combustibleInicial < 0) {
+            throw new IllegalArgumentException("El combustible inicial debe ser un valor finito no negativo");
         }
-        this.matricula = matricula;
+        this.matricula = matricula.trim();
         this.altitud = altitudInicial;
         this.combustible = combustibleInicial;
     }
@@ -69,14 +69,29 @@ public abstract class Aeronave {
      * Actualiza el estado completo de la aeronave. Solo pueden llamarlo las
      * subclases, al final de cada paso de simulación.
      *
-     * @param altitud           nueva altitud
-     * @param velocidadVertical nueva velocidad vertical
-     * @param combustible       nuevo combustible restante en kg
+     * @param altitud           nueva altitud (finita y no negativa)
+     * @param velocidadVertical nueva velocidad vertical (finita)
+     * @param combustible       nuevo combustible restante en kg (finito y no negativo)
+     * @throws IllegalArgumentException si algún valor incumple las invariantes físicas
      */
     protected void actualizar(double altitud, double velocidadVertical, double combustible) {
+        if (!Double.isFinite(altitud) || altitud < 0) {
+            throw new IllegalArgumentException("La altitud debe ser un valor finito no negativo");
+        }
+        if (!Double.isFinite(velocidadVertical)) {
+            throw new IllegalArgumentException("La velocidad vertical debe ser un valor finito");
+        }
+        if (!Double.isFinite(combustible) || combustible < 0) {
+            throw new IllegalArgumentException("El combustible debe ser un valor finito no negativo");
+        }
         this.altitud = altitud;
         this.velocidadVertical = velocidadVertical;
         this.combustible = combustible;
+    }
+
+    /** @return {@code true} si la aeronave agotó completamente su combustible */
+    public boolean sinCombustible() {
+        return combustible <= 0.0;
     }
 
     /** @return la matrícula de la aeronave */

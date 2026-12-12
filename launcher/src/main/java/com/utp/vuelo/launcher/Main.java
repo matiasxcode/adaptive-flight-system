@@ -6,6 +6,8 @@ import com.utp.vuelo.dominio.Escenario;
 import com.utp.vuelo.dominio.Punto;
 import com.utp.vuelo.dominio.RegistroDecision;
 import com.utp.vuelo.dominio.Vuelo;
+import com.utp.vuelo.launcher.Escenarios;
+import com.utp.vuelo.launcher.InterfazVuelo;
 import com.utp.vuelo.persistencia.Conexion;
 import com.utp.vuelo.persistencia.Entorno;
 import com.utp.vuelo.persistencia.VueloDao;
@@ -29,6 +31,10 @@ public final class Main {
 
     public static void main(String[] args) throws IOException {
         Locale.setDefault(Locale.US);
+        if (List.of(args).contains("--gui")) {
+            InterfazVuelo.mostrar();
+            return;
+        }
         boolean usarBd = !List.of(args).contains("--sin-bd");
         Config cfg = ConfigJson.cargar(Path.of("config", "config.json"));
         Files.createDirectories(Path.of("output"));

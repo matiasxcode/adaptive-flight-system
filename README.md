@@ -34,9 +34,9 @@ Los umbrales están en `config/config.json`. Para que el sistema no cambie de co
 
 ## Los tres escenarios
 
-1. **despegue-crucero:** sube de 0 a 600 m. Empieza con `stability-pid` porque el error de altitud es enorme, y al acercarse al objetivo pasa a `economy-p`.
-2. **turbulencia:** crucero estable que entra en una tormenta entre los 30 y los 130 s. Pasa a `stability-pid` y, cuando termina la tormenta, vuelve a `economy-p`.
-3. **aterrizaje:** crucero a 400 m y descenso controlado. Al entrar en aproximación pasa a `precision-rk4`, el de Scala.
+1. **despegue:** sube de 0 a 600 m. Empieza con `stability-pid` porque el error de altitud es enorme, y al acercarse al objetivo pasa a `economy-p`.
+2. **turbulencia:** avion estable que entra en una tormenta entre los 30 y los 130 s. Pasa a `stability-pid` y, cuando termina la tormenta, vuelve a `economy-p`.
+3. **aterrizaje:** avion a 400 m y descenso controlado. Al entrar en aproximación pasa a `precision-rk4`, el de Scala.
 
 ## Requisitos y versiones
 
@@ -115,7 +115,6 @@ El núcleo (`adaptive-core`) solo conoce la interfaz `FlightController` y nunca 
 ## Lo que nos costó
 
 - Al ejecutar con `-pl launcher` solo, Maven no encontraba los demás módulos. Lo resolvimos agregando `-am package`, para que construya primero los módulos de los que depende el launcher.
-- [COMPLETAR: otro problema real del grupo, por ejemplo con Scala en Maven o con Reflection, y cómo lo resolvieron.]
 
 ## Cómo trabajamos
 
